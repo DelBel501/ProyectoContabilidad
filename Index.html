@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos Históricos - Becle S.A.B. de C.V.</title>
+    <style>
+        :root {
+            --cuervo-gold: #C5A059;
+            --cuervo-black: #1a1a1a;
+            --cuervo-dark-gold: #8a6d3b;
+            --light-gray: #f4f4f4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray);
+            color: #333;
+        }
+
+        header {
+            background-color: var(--cuervo-black);
+            color: var(--cuervo-gold);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--cuervo-gold);
+        }
+
+        h1 { margin: 0; font-size: 1.8rem; }
+        h2 { margin: 5px 0 0 0; font-size: 1rem; font-weight: 300; color: #fff; }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            border-bottom: 2px solid var(--cuervo-gold);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: var(--cuervo-black);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--cuervo-gold);
+            outline: none;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #666;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Resultados Styles */
+        .result-box {
+            background-color: var(--cuervo-black);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--cuervo-gold);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .breakdown-table th, .breakdown-table td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breakdown-table th {
+            color: var(--cuervo-dark-gold);
+        }
+
+        .total-row td {
+            font-weight: bold;
+            border-top: 2px solid #333;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            height: 20px;
+            background-color: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .bar-mp { background-color: #2ecc71; height: 100%; }
+        .bar-mod { background-color: #3498db; height: 100%; }
+        .bar-gif { background-color: #e74c3c; height: 100%; }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        .dot { height: 10px; width: 10px; display: inline-block; margin-right: 5px; border-radius: 50%; }
+
+        button.reset-btn {
+            background-color: #666;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        button.reset-btn:hover { background-color: #444; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Becle, S.A.B. de C.V.</h1>
+    <h2>Sistema de Costos Históricos | Tequila Tradicional Reposado</h2>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">Captura de Datos Históricos</div>
+        
+        <div class="section-title">1. Volumen de Producción (Orden A)</div>
+        <div class="input-group">
+            <label for="volumen">Unidades producidas (Botellas):</label>
+            <input type="number" id="volumen" value="40000" oninput="calcularCostos()">
+        </div>
+
+        <div class="section-title">2. Materia Prima Directa (Costo Unitario)</div>
+        <div class="input-group">
+            <label for="costoAgave">Agave (6.0 kg por botella):</label>
+            <input type="number" id="costoAgave" value="150.00" step="0.50" oninput="calcularCostos()">
+        </div>
+        <div class="input-group">
+            <label for="costoBotella">Botella de Vidrio:</label>
+            <input type="number" id="costoBotella" value="15.00" step="0.50" oninput="calcularCostos()">
+        </div>
+        <div class="input-group">
+            <label for="costoAccesorios">Accesorios (Tapón, Etiqueta, Marbete):</label>
+            <input type="number" id="costoAccesorios" value="7.00" step="0.50" oninput="calcularCostos()">
+        </div>
+
+        <div class="section-title">3. Costos del Periodo (Mensual Total)</div>
+        <div class="input-group">
+            <label for="totalMOD">Total Mano de Obra Directa (Nómina Mes):</label>
+            <input type="number" id="totalMOD" value="432800" oninput="calcularCostos()">
+            <small style="color:#666; font-size:0.75rem;">Asignado a esta orden de producción.</small>
+        </div>
+        <div class="input-group">
+            <label for="totalGIF">Total Gastos Ind. Fabricación (GIF Mes):</label>
+            <input type="number" id="totalGIF" value="660000" oninput="calcularCostos()">
+            <small style="color:#666; font-size:0.75rem;">Incluye depreciación, energía y añejamiento.</small>
+        </div>
+
+        <button class="reset-btn" onclick="resetearValores()">Restablecer Valores Originales </button>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Análisis de Costos Unitarios</div>
+
+        <div class="result-box">
+            <div class="result-label">Costo Unitario de Producción (CUP)</div>
+            <div class="result-value" id="cupDisplay">$199.32</div>
+            <div class="result-label">MXN por Botella (750ml)</div>
+        </div>
+
+        <h3>Estructura del Costo</h3>
+        <table class="breakdown-table">
+            <thead>
+                <tr>
+                    <th>Elemento del Costo</th>
+                    <th>Costo Total (Orden)</th>
+                    <th>Costo Unitario</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Materia Prima Directa (MPD)</td>
+                    <td id="totalMPD">$6,880,000.00</td>
+                    <td id="unitMPD">$172.00</td>
+                    <td id="percMPD">86.3%</td>
+                </tr>
+                <tr>
+                    <td>Mano de Obra Directa (MOD)</td>
+                    <td id="totalMODDisplay">$432,800.00</td>
+                    <td id="unitMOD">$10.82</td>
+                    <td id="percMOD">5.4%</td>
+                </tr>
+                <tr>
+                    <td>Gastos Indirectos (GIF)</td>
+                    <td id="totalGIFDisplay">$660,000.00</td>
+                    <td id="unitGIF">$16.50</td>
+                    <td id="percGIF">8.3%</td>
+                </tr>
+                <tr class="total-row">
+                    <td>COSTO TOTAL</td>
+                    <td id="granTotal">$7,972,800.00</td>
+                    <td id="granUnit">$199.32</td>
+                    <td>100%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top: 30px;">
+            <h3>Visualización del Costo</h3>
+            <div class="chart-container">
+                <div id="barMP" class="bar-mp" style="width: 86%;"></div>
+                <div id="barMOD" class="bar-mod" style="width: 5%;"></div>
+                <div id="barGIF" class="bar-gif" style="width: 9%;"></div>
+            </div>
+            <div class="legend">
+                <span><span class="dot" style="background-color: #2ecc71;"></span>Materia Prima</span>
+                <span><span class="dot" style="background-color: #3498db;"></span>Mano de Obra</span>
+                <span><span class="dot" style="background-color: #e74c3c;"></span>GIF (Añejamiento)</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; font-size: 0.8rem; color: #555; background: #fafafa; padding: 10px; border-left: 3px solid var(--cuervo-gold);">
+            <strong>Nota Técnica:</strong> El cálculo de los GIF incluye el costo de añejamiento en barricas de roble, diferenciando este producto de la clase "Plata" (Prorrateo Final, Sección 5.5.c del documento).
+        </div>
+    </div>
+</div>
+
+<script>
+
+    const formatter = new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        minimumFractionDigits: 2
+    });
+
+    function calcularCostos() {
+        // 1. Obtener valores de los inputs
+        const volumen = parseFloat(document.getElementById('volumen').value) || 0;
+        
+        const cAgave = parseFloat(document.getElementById('costoAgave').value) || 0;
+        const cBotella = parseFloat(document.getElementById('costoBotella').value) || 0;
+        const cAccesorios = parseFloat(document.getElementById('costoAccesorios').value) || 0;
+        
+        const tMOD = parseFloat(document.getElementById('totalMOD').value) || 0;
+        const tGIF = parseFloat(document.getElementById('totalGIF').value) || 0;
+
+        // 2. Cálculos Lógicos
+        // MPD Unitario
+        const mpdUnitario = cAgave + cBotella + cAccesorios;
+        const mpdTotal = mpdUnitario * volumen;
+
+        // MOD Unitario
+        const modUnitario = volumen > 0 ? tMOD / volumen : 0;
+
+        // GIF Unitario
+        const gifUnitario = volumen > 0 ? tGIF / volumen : 0;
+
+        // Costo Unitario Total
+        const cup = mpdUnitario + modUnitario + gifUnitario;
+        const costoTotalProduccion = mpdTotal + tMOD + tGIF;
+
+        // Porcentajes
+        const pMPD = costoTotalProduccion > 0 ? (mpdTotal / costoTotalProduccion) * 100 : 0;
+        const pMOD = costoTotalProduccion > 0 ? (tMOD / costoTotalProduccion) * 100 : 0;
+        const pGIF = costoTotalProduccion > 0 ? (tGIF / costoTotalProduccion) * 100 : 0;
+
+        // 3. Actualizar el DOM (Interfaz)
+        document.getElementById('cupDisplay').innerText = formatter.format(cup);
+        
+        // Tabla MPD
+        document.getElementById('totalMPD').innerText = formatter.format(mpdTotal);
+        document.getElementById('unitMPD').innerText = formatter.format(mpdUnitario);
+        document.getElementById('percMPD').innerText = pMPD.toFixed(1) + '%';
+
+        // Tabla MOD
+        document.getElementById('totalMODDisplay').innerText = formatter.format(tMOD);
+        document.getElementById('unitMOD').innerText = formatter.format(modUnitario);
+        document.getElementById('percMOD').innerText = pMOD.toFixed(1) + '%';
+
+        // Tabla GIF
+        document.getElementById('totalGIFDisplay').innerText = formatter.format(tGIF);
+        document.getElementById('unitGIF').innerText = formatter.format(gifUnitario);
+        document.getElementById('percGIF').innerText = pGIF.toFixed(1) + '%';
+
+        // Totales
+        document.getElementById('granTotal').innerText = formatter.format(costoTotalProduccion);
+        document.getElementById('granUnit').innerText = formatter.format(cup);
+
+        // Actualizar Gráfica de Barras
+        document.getElementById('barMP').style.width = pMPD + '%';
+        document.getElementById('barMOD').style.width = pMOD + '%';
+        document.getElementById('barGIF').style.width = pGIF + '%';
+    }
+
+    function resetearValores() {
+        // Restablece a los valores del PDF (Caso Orden A - Reposado)
+        document.getElementById('volumen').value = 40000;
+        document.getElementById('costoAgave').value = 150.00;
+        document.getElementById('costoBotella').value = 15.00;
+        document.getElementById('costoAccesorios').value = 7.00;
+        document.getElementById('totalMOD').value = 432800; // Asignación proporcional
+        document.getElementById('totalGIF').value = 660000; // Asignación con añejamiento
+        calcularCostos();
+    }
+
+    // Calcular al cargar la página
+    window.onload = calcularCostos;
+</script>
+
+</body>
+</html>
